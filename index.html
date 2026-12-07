@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<title>Earn Wallet</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-functions-compat.js"></script>
+<style>
+:root{--p:#8b5cf6;--cy:#22d3ee;--g:rgba(255,255,255,.055);--gb:rgba(255,255,255,.1);--t:#eef0ff;--m:#9aa0c3}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(800px 480px at 12% -4%,rgba(139,92,246,.24),transparent 60%),radial-gradient(640px 400px at 100% 12%,rgba(34,211,238,.1),transparent 60%),#07080f;background-attachment:fixed;color:var(--t);padding-bottom:110px;min-height:100vh}
+#app{max-width:480px;margin:auto;display:none}
+.pg{display:none}.pg.on{display:block;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+#ld{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;background:radial-gradient(circle at 50% 38%,rgba(139,92,246,.32),transparent 62%),#07080f}
+.sp{width:62px;height:62px;border-radius:50%;border:4px solid rgba(255,255,255,.08);border-top-color:var(--p);border-right-color:var(--cy);animation:r 1s linear infinite;box-shadow:0 0 28px rgba(139,92,246,.4)}
+@keyframes r{to{transform:rotate(360deg)}}
+.hd{padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 4px}
+.tb{display:flex;justify-content:space-between;align-items:center}
+.up{display:flex;align-items:center;gap:10px;background:var(--g);border:1px solid var(--gb);padding:5px 16px 5px 5px;border-radius:50px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.up img{width:42px;height:42px;border-radius:50%;border:2px solid var(--p);object-fit:cover}
+.up b{display:block;font-size:.98rem;line-height:1.1}.up small{font-size:.72rem;color:var(--m)}
+.sb{width:42px;height:42px;border-radius:50%;border:1px solid var(--gb);color:var(--cy);font-size:1.05rem;background:var(--g);transition:.2s}.sb:active{transform:scale(.9)}
+.bc{width:calc(100% - 32px);margin:12px auto 6px;position:relative;padding:22px 18px 16px;border-radius:26px;text-align:center;color:#fff;overflow:hidden;background:linear-gradient(135deg,#3b1580,#6d28d9 50%,#1e3a8a);background-size:220% 220%;animation:gm 10s ease infinite;border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 40px -12px rgba(109,40,217,.5)}
+@keyframes gm{50%{background-position:100% 50%}}
+.bc::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.32),transparent 70%);top:-90px;right:-50px}
+.bc>*{position:relative}
+.bc small{font-weight:600;opacity:.75;font-size:.82rem}.bc h1{font-size:2.6rem;font-weight:700;line-height:1.15}.bc h1 i{font-style:normal;font-size:1.1rem;color:var(--cy)}
+.st{display:flex;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}.st div{flex:1}.st b{display:block;font-size:1.1rem}.st small{font-size:.76rem;opacity:.8}
+.nt{margin:10px 16px 4px;padding:11px 14px;border-radius:16px;background:rgba(250,204,21,.09);border:1px solid rgba(250,204,21,.25);color:#fde68a;font-size:.85rem;font-weight:600;display:none;white-space:pre-wrap;word-break:break-word}
+.sh{font-size:1.05rem;font-weight:700;margin:22px 18px 10px;display:flex;gap:9px;align-items:center}.sh i{color:var(--cy)}
+.cd{background:var(--g);border:1px solid var(--gb);border-radius:20px;margin:0 16px 14px;padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cd h3{font-size:1rem;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.b3{width:100%;border:0;border-radius:14px;padding:13px;font-size:1rem;font-weight:700;color:#fff;display:flex;gap:9px;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--a,#8b5cf6),var(--b,#6d28d9));box-shadow:0 8px 20px -10px var(--a,#8b5cf6);transition:transform .15s,filter .15s}
+.b3:active{transform:scale(.97);filter:brightness(.92)}
+.b3:disabled{--a:#3a3f5c;--b:#2a2e48;color:#8a90b3;box-shadow:none}
+.gr{--a:#10b981;--b:#047857}.bl{--a:#22d3ee;--b:#0e7490}.rd{--a:#f43f5e;--b:#be123c}.dk{--a:#3b4064;--b:#262a47}
+.sk{display:flex;gap:8px;margin-bottom:12px}.sk div{flex:1;text-align:center;padding:9px 4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--gb);font-size:.8rem;font-weight:600;color:var(--m)}
+.sk div b{display:block;font-size:1.02rem;color:var(--t)}.sk div.ok{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.5);color:#6ee7b7}
+.pb{height:10px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--cy));border-radius:9px;transition:width .5s}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.ad{border-radius:20px;padding:14px 8px;text-align:center;cursor:pointer;background:var(--g);border:1px solid var(--gb);transition:transform .15s,border-color .2s}.ad:active{transform:scale(.96);border-color:var(--a)}
+.ad i.m{font-size:1.8rem;color:var(--a);text-shadow:0 0 18px var(--a)}.ad h4{font-size:.95rem;margin:4px 0 6px}
+.ad span{display:inline-block;font-size:.74rem;font-weight:600;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.08);margin:2px}
+.ad.off{opacity:.4;pointer-events:none;filter:grayscale(1)}
+.s1{--a:#fb923c}.s2{--a:#60a5fa}.s3{--a:#34d399}.s4{--a:#f472b6}
+.wh{position:relative;width:230px;height:230px;margin:6px auto 14px}
+#wl{position:absolute;inset:0;border-radius:50%;border:6px solid #1b1e3c;box-shadow:0 0 0 2px var(--p),0 0 44px rgba(139,92,246,.4);transition:transform 4.5s cubic-bezier(.12,.7,.1,1)}
+#wl b{position:absolute;left:50%;top:50%;width:34px;margin:-12px 0 0 -17px;text-align:center;color:#fff;font-size:1.15rem;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.pt{position:absolute;top:-14px;left:50%;margin-left:-13px;z-index:3;border:13px solid transparent;border-top:24px solid var(--cy);filter:drop-shadow(0 0 8px var(--cy))}
+.hb{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#0d0f22;border:2px solid var(--p);z-index:2;display:grid;place-items:center;color:var(--cy)}
+.tk{margin:0 16px 14px;padding:16px;border-radius:20px;text-align:center;font-weight:600;color:#fde68a;background:linear-gradient(135deg,rgba(250,204,21,.14),rgba(139,92,246,.12));border:1px solid rgba(250,204,21,.28)}.tk b{font-size:1.6rem}
+.tl{display:flex;align-items:center;gap:12px;padding:12px;margin:0 16px 10px;background:var(--g);border:1px solid var(--gb);border-radius:18px}
+.tl img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#1b1d3a}.tl div{flex:1;min-width:0}
+.tl h4{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl small{color:var(--cy);font-weight:700}
+.tl button{width:auto;min-width:84px;padding:9px 14px;font-size:.88rem}
+.rl{padding:13px;border-radius:12px;text-align:center;font-weight:600;color:var(--cy);word-break:break-all;background:rgba(34,211,238,.07);border:1px dashed rgba(34,211,238,.45);margin-bottom:12px;font-size:.86rem}
+.fx{display:flex;gap:10px}.fx .dk{width:56px}
+.in{width:100%;padding:13px;margin-bottom:12px;border:1px solid var(--gb);border-radius:13px;background:rgba(255,255,255,.05);color:var(--t);font-size:1rem;font-weight:600;outline:none;transition:.2s}.in:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(139,92,246,.2)}.in option{background:#111327}
+.lt{text-align:center;font-size:1.25rem;font-weight:700;margin:20px 0 12px}
+.pd{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:70px 10px 24px}
+.pi{position:relative;width:31%;text-align:center;padding:34px 4px 10px;border-radius:20px;background:var(--g);border:1px solid var(--gb)}
+.pi img{position:absolute;top:-32px;left:50%;margin-left:-28px;width:56px;height:56px;border-radius:50%;border:3px solid var(--c);object-fit:cover;background:#1b1d3a}
+.pi .cr{position:absolute;top:-58px;left:50%;margin-left:-11px;color:var(--c);font-size:1.4rem}
+.pi.p1{width:36%;padding-top:42px;transform:translateY(-18px);border-color:rgba(245,196,0,.5);box-shadow:0 0 30px -8px rgba(245,196,0,.5)}.pi.p1 img{width:68px;height:68px;margin-left:-34px;top:-42px}.pi.p1 .cr{top:-72px;font-size:1.9rem}
+.pi b{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pi em{display:block;font-style:normal;font-size:.74rem;font-weight:600;margin-top:4px;padding:3px;border-radius:8px;background:rgba(139,92,246,.18);color:#c4b5fd}.pi em+em{background:rgba(34,211,238,.12);color:var(--cy)}
+.lr{display:flex;align-items:center;gap:10px;margin:0 16px 8px;padding:10px 12px;background:var(--g);border:1px solid var(--gb);border-radius:16px}
+.lr>b{width:30px;text-align:center;color:var(--m)}.lr img{width:40px;height:40px;border-radius:50%;object-fit:cover}.lr span{flex:1;font-weight:600;font-size:.92rem}.lr div{text-align:right;font-size:.8rem;font-weight:600;color:#c4b5fd}.lr div small{display:block;color:var(--cy)}
+.nv{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:50%;transform:translateX(-50%);width:94%;max-width:440px;display:flex;justify-content:space-around;padding:8px 4px;border-radius:24px;background:rgba(14,16,34,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gb);z-index:100;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.nv button{border:0;background:none;color:var(--m);font-size:.66rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 9px;border-radius:16px;transition:.25s}.nv i{font-size:1.2rem;transition:.25s}.nv .on{color:#fff;background:rgba(139,92,246,.2)}.nv .on i{color:var(--cy);transform:translateY(-2px);text-shadow:0 0 14px var(--cy)}
+#ts{position:fixed;top:-80px;left:50%;transform:translateX(-50%);max-width:90%;background:rgba(18,20,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(139,92,246,.45);color:#fff;padding:11px 20px;border-radius:30px;font-weight:600;font-size:.9rem;z-index:2000;transition:.35s;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}#ts.on{top:calc(env(safe-area-inset-top,0px) + 16px)}
+#bm{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,6,16,.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#bm.on{display:flex}
+.bx{width:100%;max-width:400px;padding:24px 20px;border-radius:28px;text-align:center;color:#fff;background:linear-gradient(145deg,#22164f,#0d1022);border:1px solid rgba(139,92,246,.4);box-shadow:0 30px 60px rgba(0,0,0,.6);animation:pp .25s}
+@keyframes pp{from{transform:scale(.92);opacity:0}}
+.bx h2{font-size:1.3rem}.bx p{font-size:.88rem;opacity:.8;margin:6px 0 12px}.bx .am{font-size:2.5rem;font-weight:700;color:#facc15;margin-bottom:14px}.bx .b3{margin-bottom:12px}
+.cal{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-size:.7rem;font-weight:600;color:var(--m);background:rgba(255,255,255,.05)}.cal .dn{background:linear-gradient(135deg,var(--p),var(--cy));color:#fff}.cal .ms{box-shadow:inset 0 0 0 1.5px #facc15}
+.mt{font-size:.82rem;margin-top:10px;font-weight:600;color:var(--m)}.mt b{color:var(--cy)}
+.bdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bdg div{display:flex;gap:9px;align-items:center;padding:10px;border-radius:14px;font-size:.8rem;font-weight:600;background:rgba(255,255,255,.04);border:1px solid var(--gb);color:var(--m);opacity:.55}.bdg div i{font-size:1.1rem}.bdg .ok{opacity:1;color:var(--t);border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.14)}.bdg .ok i{color:#facc15}
+.av{display:flex;justify-content:space-between;padding:11px 13px;margin-bottom:12px;border-radius:13px;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.25);font-weight:600;font-size:.9rem}.av b{color:var(--cy)}
+.hi{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 16px 8px;padding:12px;border-radius:16px;background:var(--g);border:1px solid var(--gb)}.hi small{display:block;color:var(--m);font-size:.74rem}.hi>div:last-child{text-align:right}.hi em{display:inline-block;font-style:normal;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:3px}.pe{background:rgba(250,204,21,.14);color:#fde68a}.ap{background:rgba(16,185,129,.16);color:#6ee7b7}.rj{background:rgba(244,63,94,.16);color:#fda4af}
+.emp{text-align:center;color:var(--m);font-weight:600;padding:26px 16px;font-size:.88rem}.emp i{display:block;font-size:2rem;margin-bottom:8px;color:rgba(139,92,246,.7)}
+.ql{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}.ql button{border:1px solid var(--gb);background:var(--g);border-radius:16px;padding:12px 4px;color:var(--t);font-size:.74rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}.ql button:active{transform:scale(.95)}.ql i{font-size:1.2rem;color:var(--cy)}
+.sb u{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#f43f5e;color:#fff;font:700 .65rem/18px 'Hind Siliguri';text-align:center;text-decoration:none;display:none;padding:0 4px}
+.bk{margin:14px 16px 0;border:0;background:none;color:var(--cy);font-weight:700;font-size:.92rem;display:flex;gap:6px;align-items:center}
+.st2{display:flex;margin-bottom:12px}.st2 div{flex:1;text-align:center}.st2 b{display:block;font-size:1.15rem;color:var(--cy)}.st2 small{color:var(--m);font-size:.76rem}
+.fq{border-bottom:1px solid var(--gb);padding:10px 0}.fq summary{font-weight:700;font-size:.92rem;cursor:pointer}.fq p{margin-top:8px;font-size:.85rem;color:var(--m);white-space:pre-wrap}
+.pfh{text-align:center;margin-bottom:12px}.pfh img{width:84px;height:84px;border-radius:50%;border:3px solid var(--p);object-fit:cover;box-shadow:0 0 30px rgba(139,92,246,.4)}.pfh b{display:block;font-size:1.15rem;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="ld"><div class="sp"></div><b style="font-size:1.1rem">লোড হচ্ছে...</b><small style="opacity:.8">আপনার তথ্য প্রস্তুত হচ্ছে, একটু অপেক্ষা করুন</small></div>
+<div id="ts"></div>
+
+<div id="bm"><div class="bx">
+  <div style="font-size:2.6rem">🎁</div><h2>আজকের ডেইলি বোনাস</h2>
+  <p id="bt">বোনাস পেতে ২টি অ্যাড সম্পূর্ণ দেখুন। অ্যাড বন্ধ করলে বোনাস পাবেন না।</p>
+  <div class="am"><span id="ba">0</span> <span class="cu">৳</span></div>
+  <button class="b3 gr" id="bg" onclick="claimBonus()"><i class="fas fa-play-circle"></i> অ্যাড দেখে বোনাস নিন</button>
+  <button class="b3 dk" id="bc" onclick="bonusShow(0)"><i class="fas fa-times"></i> পরে নিব</button>
+</div></div>
+
+<div id="app">
+  <div class="hd"><div class="tb">
+    <div class="up" onclick="sub('pf')"><img id="ui" src="" alt=""><div><b id="un">...</b><small id="ud">ID: ...</small></div></div>
+    <div style="display:flex;gap:8px"><button class="sb" style="position:relative" onclick="sub('nf')" aria-label="নোটিফিকেশন"><i class="fas fa-bell"></i><u id="nb"></u></button><button class="sb" onclick="openSupport()" aria-label="সাপোর্ট"><i class="fas fa-headset"></i></button></div>
+  </div></div>
+  
+  <div class="bc">
+    <small>মোট ব্যালেন্স</small>
+    <h1><span id="bal">0.00</span> <i class="cu">৳</i></h1>
+    <div class="st"><div><b id="ear">0.00</b><small>মোট আর্নিং</small></div><div><b id="rfs">0</b><small>রেফারেল</small></div></div>
+  </div>
+
+  <div id="pg-home" class="pg on">
+    <div class="nt" id="nt"></div>
+    <div class="ql"><button onclick="sub('tx')"><i class="fas fa-receipt"></i>ইতিহাস</button><button onclick="sub('wd')"><i class="fas fa-wallet"></i>উইথড্র</button><button onclick="sub('hp')"><i class="fas fa-circle-question"></i>সাহায্য</button><button onclick="sub('pf')"><i class="fas fa-user"></i>প্রোফাইল</button></div>
+
+    <div class="sh"><i class="fas fa-fire"></i> ডেইলি স্ট্রিক</div>
+    <div class="cd">
+      <div class="sk"><div id="k7"><b><span id="s7">10</span> <span class="cu">৳</span></b>৭ দিন</div><div id="k15"><b><span id="s15">25</span> <span class="cu">৳</span></b>১৫ দিন</div><div id="k30"><b><span id="s30">50</span> <span class="cu">৳</span></b>৩০ দিন</div></div>
+      <div class="pb"><i id="sbar" style="width:0"></i></div>
+      <p style="font-size:.82rem;margin-top:8px;font-weight:600">বর্তমান স্ট্রিক: <b id="stk" style="color:var(--p)">0</b> দিন · সকাল ৬টা–১০টার মধ্যে অ্যাপে ঢুকুন</p>
+    </div>
+
+    <div class="sh"><i class="fas fa-calendar-check"></i> ৩০ দিনের চেক-ইন</div>
+    <div class="cd"><div class="cal" id="cal"></div><p class="mt" id="nxt"></p></div>
+
+    <div class="sh"><i class="fas fa-medal"></i> অ্যাচিভমেন্ট</div>
+    <div class="cd"><div class="bdg" id="bdg"></div></div>
+
+    <div class="sh"><i class="fas fa-gift"></i> ডেইলি বোনাস</div>
+    <div style="padding:0 16px"><button class="b3 gr" id="bb" onclick="bonusShow(1)"><i class="fas fa-box-open"></i> বোনাস নিন</button></div>
+
+    <div class="sh"><i class="fas fa-circle-play"></i> ডেইলি অ্যাড (টাকা পাবেন)</div>
+    <div class="ag" id="ads"></div>
+
+    <div class="sh"><i class="fas fa-ticket"></i> টিকিট অ্যাড (শুধু টিকিট পাবেন)</div>
+    <div class="cd">
+      <div class="tk" style="margin:0 0 14px"><i class="fas fa-ticket"></i> আপনার টিকিট: <b id="tkn">0</b><br><small>প্রতি <span id="tpa">5</span>টি টিকিট অ্যাডে ১টি টিকিট</small></div>
+      <div class="pb" style="margin-bottom:10px"><i id="tbar" style="width:0"></i></div>
+      <button class="b3" id="tb" onclick="watchTicketAd()"><i class="fas fa-play"></i> টিকিট পেতে অ্যাড দেখুন</button>
+    </div>
+
+    <div class="sh"><i class="fas fa-dharmachakra"></i> লাকি হুইল (২৪ ঘণ্টায় ১ বার)</div>
+    <div class="cd" style="text-align:center">
+      <div class="wh"><div class="pt"></div><div id="wl"></div><div class="hb"><i class="fas fa-star"></i></div></div>
+      <p style="font-weight:700;margin-bottom:10px">হুইল ঘোরাতে <span id="wq">5</span>টি অ্যাড দেখুন</p>
+      <div class="pb" style="margin-bottom:10px"><i id="wbar" style="width:0"></i></div>
+      <button class="b3" id="sp" onclick="doSpin()" disabled>ঘোরান</button>
+    </div>
+
+    <div class="sh"><i class="fas fa-list-check"></i> টাস্ক</div>
+    <div style="padding:0 16px"><button class="b3 dk" onclick="go('tasks')"><i class="fas fa-list-check"></i> সব টাস্ক দেখুন <span id="tc"></span></button></div>
+  </div>
+
+  <div id="pg-tx" class="pg"><button class="bk" onclick="back()"><i class="fas fa-chevron-left"></i> ফিরে যান</button><div class="sh"><i class="fas fa-receipt"></i> লেনদেনের ইতিহাস</div><div id="txl"></div></div>
+
+  <div id="pg-nf" class="pg"><button class="bk" onclick="back()"><i class="fas fa-chevron-left"></i> ফিরে যান</button><div class="sh"><i class="fas fa-bell"></i> নোটিফিকেশন</div><div id="nfl"></div></div>
+
+  <div id="pg-pf" class="pg"><button class="bk" onclick="back()"><i class="fas fa-chevron-left"></i> ফিরে যান</button>
+    <div class="cd" style="margin-top:10px"><div class="pfh"><img id="pfi" src="" alt=""><b id="pfn"></b></div><div id="pfd"></div>
+      <button class="b3 dk" onclick="openSupport()"><i class="fas fa-headset"></i> সাপোর্ট</button></div></div>
+
+  <div id="pg-hp" class="pg"><button class="bk" onclick="back()"><i class="fas fa-chevron-left"></i> ফিরে যান</button>
+    <div class="sh"><i class="fas fa-circle-question"></i> সাহায্য কেন্দ্র</div>
+    <div class="cd"><div id="faq"></div></div>
+    <div class="cd"><details class="fq"><summary>শর্তাবলী</summary><p id="terms"></p></details><details class="fq"><summary>প্রাইভেসি পলিসি</summary><p id="priv"></p></details></div>
+    <div style="padding:0 16px;display:flex;gap:10px"><button class="b3 rd" onclick="openLinkSafe(C.tutorialLink)"><i class="fas fa-play"></i> টিউটোরিয়াল</button><button class="b3 bl" onclick="openSupport()"><i class="fas fa-headset"></i> সাপোর্ট</button></div></div>
+
+  <div id="pg-tasks" class="pg">
+    <div class="lt">📋 উপলব্ধ টাস্ক</div>
+    <div id="tasks"></div>
+  </div>
+
+  <div id="pg-ref" class="pg">
+    <div class="cd" style="margin-top:6px"><h3><i class="fas fa-link" style="color:#0984e3"></i> আপনার রেফারেল লিংক</h3>
+      <p style="font-size:.86rem;font-weight:600;margin-bottom:10px">বন্ধু যোগ দিলে আপনি পাবেন <b style="color:var(--p)" id="rb">0</b></p>
+      <div class="rl" id="rl">...</div>
+      <div class="fx"><button class="b3 bl" onclick="shareLink()"><i class="fab fa-telegram"></i> শেয়ার করুন</button><button class="b3 dk" onclick="copyLink()" aria-label="কপি"><i class="fas fa-copy"></i></button></div>
+    </div>
+    <div class="cd"><h3><i class="fas fa-people-group" style="color:var(--cy)"></i> আমার টিম</h3><div class="st2"><div><b id="tr">0</b><small>মোট রেফারেল</small></div><div><b id="te">0</b><small>রেফারেল আর্নিং</small></div></div><div id="rlst"></div></div>
+    <div class="cd"><h3><i class="fab fa-youtube" style="color:#ff4757"></i> টিউটোরিয়াল</h3>
+      <p style="font-size:.86rem;margin-bottom:10px">কীভাবে কাজ করতে হয় ভিডিওতে দেখুন।</p>
+      <button class="b3 rd" onclick="openLinkSafe(C.tutorialLink)"><i class="fas fa-play"></i> ভিডিও দেখুন</button>
+    </div>
+  </div>
+
+  <div id="pg-top" class="pg">
+    <div class="lt">🏆 টপ ১০ আর্নার</div>
+    <div class="pd" id="pod"></div>
+    <div id="lst"></div>
+  </div>
+
+  <div id="pg-wd" class="pg">
+    <div class="cd" style="margin-top:6px"><h3><i class="fas fa-wallet" style="color:var(--p)"></i> টাকা উত্তোলন</h3>
+      <div class="av"><span>উপলব্ধ ব্যালেন্স</span><b><span id="wv">0.00</span> <span class="cu">৳</span></b></div>
+      <select class="in" id="wm"></select>
+      <input class="in" id="wa" placeholder="অ্যাকাউন্ট নম্বর" inputmode="numeric">
+      <input class="in" id="wt" type="number" placeholder="পরিমাণ" inputmode="decimal">
+      <button class="b3" id="wb" onclick="withdraw()"><i class="fas fa-paper-plane"></i> রিকোয়েস্ট পাঠান</button>
+      <p id="wn" style="text-align:center;color:#ff4757;font-weight:700;font-size:.85rem;margin-top:12px"></p>
+    </div>
+    <div class="sh"><i class="fas fa-clock-rotate-left"></i> উইথড্র হিস্ট্রি</div>
+    <div id="whl"></div>
+  </div>
+</div>
+
+<div class="nv" id="nv">
+  <button class="on" data-t="home"><i class="fas fa-house"></i>হোম</button>
+  <button data-t="tasks"><i class="fas fa-list-check"></i>টাস্ক</button>
+  <button data-t="ref"><i class="fas fa-user-group"></i>রেফার</button>
+  <button data-t="top"><i class="fas fa-trophy"></i>লিডার</button>
+  <button data-t="wd"><i class="fas fa-wallet"></i>ওয়ালেট</button>
+</div>
+
+<script>
+const firebaseConfig={apiKey:"AIzaSyDdug2Z-fE3fWMckdwfYPBbdOt0lg1jkdc",authDomain:"boost-bd-bd86b.firebaseapp.com",projectId:"boost-bd-bd86b",storageBucket:"boost-bd-bd86b.firebasestorage.app",messagingSenderId:"18686195422",appId:"1:18686195422:web:39c156dc5d48b4a061744f",measurementId:"G-4CD0L6YSBY"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
+const tg=window.Telegram&&window.Telegram.WebApp;
+
+try{
+  tg.ready();
+  tg.expand();
+  if(typeof tg.setHeaderColor==='function') tg.setHeaderColor('#07080f');
+  if(typeof tg.setBackgroundColor==='function') tg.setBackgroundColor('#07080f');
+}catch(e){console.warn('Telegram UI setup ignored:', e);}
+
+const tu=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{id:'0',first_name:'Guest'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const sym=()=>C.currencySymbol||'৳';
+const NOIMG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#1b1d3a"/><circle cx="40" cy="30" r="14" fill="#8b5cf6"/><rect x="16" y="50" width="48" height="30" rx="14" fill="#8b5cf6"/></svg>');
+let U={},C={adSlots:[],webTasks:{}},uref=null,booted=false,locks={},taskT={},tTimer=null;
+
+function toast(m){const t=$('ts');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3000)}
+function openLinkSafe(u){if(!u)return toast('লিংক সেট করা নেই');try{if(/^https:\/\/t\.me\//.test(u)&&tg&&tg.openTelegramLink)return tg.openTelegramLink(u);if(tg&&typeof tg.openLink==='function')return tg.openLink(u)}catch(e){}window.open(u,'_blank')}
+function openSupport(){openLinkSafe(C.supportLink)}
+
+// ---------- Firestore transaction helper ----------
+function upd(fn){return db.runTransaction(async t=>{const s=await t.get(uref);const u=fn(s.data()||{});if(u)t.update(uref,u);return u})}
+
+// ---------- Ads ----------
+// এখন ক্লিক করলেই সরাসরি ট্রু রিটার্ন করবে, কোনো ৮ সেকেন্ডের অপেক্ষা নেই
+function directAd(url){
+  return new Promise(res => {
+    if(!url) return res(false);
+    try {
+      if(tg && typeof tg.openLink === 'function') {
+        tg.openLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+      res(true);
+    } catch(e) {
+      res(false);
+    }
+  });
+}
+
+function preload(){(C.adSlots||[]).forEach(s=>{if(!s||!s.network)return;let src,key;
+  if(s.network==='monetag'&&s.id){key='mz'+s.id;src='https://libtl.com/sdk.js'}
+  else if(s.network==='adsgram'){key='ag';src='https://sad.adsgram.ai/js/sad.min.js'}
+  else if(s.network==='gigapub'){key='gp'+(s.id||1);src='https://ad.gigapub.tech/script?id='+(s.id||1)}
+  if(!src||document.getElementById(key))return;
+  const sc=document.createElement('script');sc.id=key;sc.src=src;
+  if(s.network==='monetag'){sc.dataset.zone=s.id;sc.dataset.sdk='show_'+s.id}
+  document.body.appendChild(sc)})}
+
+async function showAd(s){
+  if(!s||!s.network||s.network==='none')throw Error('অ্যাড সেট করা নেই');
+  if(s.network==='direct'){if(!s.id)throw Error('লিংক সেট করা নেই');if(!await directAd(s.id))throw Error('অ্যাড সম্পূর্ণ দেখা হয়নি');return}
+  if(s.network==='monetag'){const f=window['show_'+s.id];if(typeof f!=='function')throw Error('অ্যাড লোড হচ্ছে, আবার চেষ্টা করুন');await f();return}
+  if(s.network==='gigapub'){if(typeof window.showGiga!=='function')throw Error('অ্যাড লোড হচ্ছে, আবার চেষ্টা করুন');await window.showGiga();return}
+  if(s.network==='adsgram'){if(!window.Adsgram)throw Error('অ্যাড লোড হচ্ছে, আবার চেষ্টা করুন');const r=await window.Adsgram.init({blockId:String(s.id)}).show();if(!r||r.done!==true)throw Error('অ্যাড সম্পূর্ণ দেখা হয়নি');return}
+  throw Error('অজানা অ্যাড নেটওয়ার্ক')
+}
+
+const errMsg = (e) => {
+  if (!e) return 'অজানা সমস্যা';
+  if (typeof e === 'string') return e;
+  if (e.message && e.message.length < 60 && !e.message.startsWith('Error')) {
+    return e.message;
+  }
+  return e.description || 'অ্যাড দেখা যায়নি, আবার চেষ্টা করুন';
+};
+
+// সাধারণ অ্যাড (টাকা পাবে)
+async function watchAd(i){
+  if(locks[i]) return; 
+  locks[i] = 1;
+  try{
+    toast('অ্যাড লোড হচ্ছে...');
+    const slot = (C.adSlots||[])[i];
+    if(!slot) throw new Error('এই স্লটে অ্যাড সেট করা নেই');
+    
+    await showAd(slot);
+    toast('অ্যাড যাচাই করা হচ্ছে...');
+    
+    const r = Number(C.adReward) || 0.5;
+    const lim = Number(C.dailyAdLimit) || 10;
+    let success = false;
+
+    await db.runTransaction(async t => {
+      const snap = await t.get(uref);
+      if(!snap.exists) throw new Error('ইউজার ডেটা পাওয়া যায়নি');
+      const d = snap.data();
+      
+      const todayAds = (d.dailyAds && d.dailyAds[i]) ? d.dailyAds[i] : 0;
+      if(todayAds >= lim) throw new Error('আজকের অ্যাড লিমিট শেষ');
+      
+      t.update(uref, {
+        balance: FV.increment(r),
+        totalEarned: FV.increment(r),
+        ['dailyAds.' + i]: FV.increment(1)
+      });
+      success = true;
+    });
+
+    if(success){
+      logTx('ad', r);
+      toast('✅ +' + r + ' ' + sym());
+    }
+    
+  } catch(e) {
+    console.error("Ad Error:", e);
+    toast(errMsg(e));
+  } finally {
+    locks[i] = 0;
+  }
+}
+
+// টিকিট অ্যাড (শুধু টিকিট পাবে)
+async function watchTicketAd(){
+  if(locks['tk'])return;locks['tk']=1;
+  const b=$('tb');b.disabled=true;b.innerHTML='<i class="fas fa-spinner fa-spin"></i> লোড হচ্ছে...';
+  try{
+    toast('অ্যাড লোড হচ্ছে...');
+    const url=C.ticketAdLink;
+    if(!url)throw Error('টিকিট অ্যাড লিংক সেট করা নেই');
+    if(!await directAd(url))throw Error('অ্যাড সম্পূর্ণ দেখা হয়নি');
+    
+    const req=Number(C.ticketPerAds)||1;
+    let gotTicket=false;
+    await upd(d=>{
+      const c=(d.ticketAdsWatched||0)+1;
+      const u={ticketAdsWatched:c};
+      if(c>=req){
+        u.ticketAdsWatched=0;
+        u.lotteryTickets=FV.increment(1);
+        gotTicket=true;
+      }
+      return u;
+    });
+    
+    if(gotTicket){
+      const tc=genTicketCode();
+      await db.collection('lottery_tickets').add({
+        ticketId: tc,
+        userId: auth.currentUser.uid,
+        telegramId: String(tu.id||''),
+        userName: U.name||tu.first_name||'User',
+        source: 'ticket_ad',
+        status: 'active',
+        createdAt: FV.serverTimestamp()
+      });
+      toast('🎟️ অভিনন্দন! আপনি ১টি টিকিট পেয়েছেন (কোড: '+tc+')');
+    } else {
+      toast('✅ অ্যাড দেখা হয়েছে, টিকিটের প্রোগ্রেস বেড়েছে');
+    }
+  }catch(e){toast(errMsg(e))}
+  finally{locks['tk']=0;render()}
+}
+
+// টিকিট কোড জেনারেটর
+function genTicketCode() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+// ---------- Daily bonus ----------
+function bonusShow(v){$('bm').classList.toggle('on',!!v);$('app').style.filter=v?'blur(8px)':''
+  if(v){if(U.dailyBonusDate===day()){bonusShow(0);return toast('আজকের বোনাস নেওয়া হয়ে গেছে')}}}
+async function claimBonus(){
+  const g=$('bg'),c=$('bc'),t=$('bt');g.disabled=c.disabled=true;
+  try{
+    const sl=(C.adSlots||[]).filter(s=>s&&s.network&&s.network!=='none');
+    if(!sl.length)throw Error('অ্যাডমিন অ্যাড সেট করেননি');
+    for(let n=0;n<2;n++){t.textContent='অ্যাড '+(n+1)+'/২ — সম্পূর্ণ দেখুন...';await showAd(sl[n%sl.length])}
+    const a=Number(C.dailyBonusAmount)||20;
+    await upd(d=>{if(d.dailyBonusDate===day())throw Error('আজকের বোনাস নেওয়া হয়ে গেছে');return{balance:FV.increment(a),totalEarned:FV.increment(a),dailyBonusDate:day()}});
+    bonusShow(0);logTx('bonus',a);toast('🎁 বোনাস পেয়েছেন +'+a+' '+sym());
+  }catch(e){toast(errMsg(e))}
+  finally{g.disabled=c.disabled=false;t.textContent='বোনাস পেতে ২টি অ্যাড সম্পূর্ণ দেখুন। অ্যাড বন্ধ করলে বোনাস পাবেন না।'}
+}
+
+// ---------- Wheel ----------
+const PZ=[1,2,1,3,1,5,1,2],COL=['#5b21b6','#0e7490','#6d28d9','#0369a1','#7c3aed','#0f766e','#4c1d95','#1d4ed8'];let spinning=false,rot=0;
+function buildWheel(){$('wl').style.background='conic-gradient('+COL.map((c,i)=>c+' '+i*45+'deg '+(i+1)*45+'deg').join(',');
+  $('wl').innerHTML=PZ.map((v,i)=>'<b style="transform:rotate('+(i*45+22.5)+'deg) translateY(-84px)">'+v+'</b>').join('')}
+function pick(){const r=Math.random()*100;return r<90?1:r<95?2:r<99?3:5}
+async function doSpin(){
+  if(spinning)return;spinning=true;const b=$('sp');b.disabled=true;b.textContent='অ্যাড চলছে...';
+  const wl=Number(C.wheelAdLimit)||5;
+  try{
+    if(!C.wheelAdLink)throw Error('হুইল অ্যাড লিংক সেট করা নেই');
+    if(!await directAd(C.wheelAdLink))throw Error('অ্যাড আসেনি বা বন্ধ করেছেন, হুইল গণনা হয়নি');
+    const w=pick();
+    await upd(d=>{if(d.wheelSpunToday)throw Error('আজ আগেই ঘুরিয়েছেন');if((d.wheelAdsWatched||0)<wl)throw Error('আগে অ্যাড দেখুন');
+      return{balance:FV.increment(w),totalEarned:FV.increment(w),wheelSpunToday:true,wheelAdsWatched:0}});
+    logTx('wheel',w);const ix=PZ.map((v,i)=>v===w?i:-1).filter(i=>i>=0),i=ix[Math.floor(Math.random()*ix.length)];
+    rot=Math.ceil(rot/360)*360+360*6+(360-(i*45+22.5));
+    $('wl').style.transform='rotate('+rot+'deg)';
+    await new Promise(r=>setTimeout(r,4700));
+    toast('🎉 অভিনন্দন! আপনি জিতেছেন '+w+' '+sym());
+  }catch(e){toast(errMsg(e))}finally{spinning=false;render()}
+}
+
+// ---------- Tasks ----------
+function renderTasks(){
+  const raw=C.webTasks||{},ent=Array.isArray(raw)?raw.map((t,i)=>[String(i),t]):Object.entries(raw),h=U.taskHistory||{};let run=false,out='';
+  ent.forEach(([k,t])=>{if(!t||h[k])return;const el=taskT[k]?Math.floor((Date.now()-taskT[k])/1000):-1;let btn;
+    if(el<0)btn='<button class="b3 dk" onclick="startTask(\''+esc(k)+'\')">শুরু</button>';
+    else if(el<15){run=true;btn='<button class="b3" disabled>'+(15-el)+' সে.</button>'}
+    else btn='<button class="b3 gr" onclick="claimTask(\''+esc(k)+'\')">ক্লেইম</button>';
+    out+='<div class="tl"><img src="'+esc(t.icon||NOIMG)+'" onerror="this.src=NOIMG" alt=""><div><h4>'+esc(t.name)+'</h4><small>+'+esc(t.reward)+' '+esc(sym())+'</small></div>'+btn+'</div>'});
+  $('tasks').innerHTML=out||'<div class="emp"><i class="fas fa-clipboard-check"></i>এখন কোনো টাস্ক নেই</div>';
+  clearInterval(tTimer);if(run)tTimer=setInterval(renderTasks,1000)}
+function startTask(k){const t=(C.webTasks||{})[k];if(!t||!t.url)return toast('লিংক নেই');taskT[k]=Date.now();openLinkSafe(t.url);renderTasks()}
+async function claimTask(k){
+  const t=(C.webTasks||{})[k];if(!t||!taskT[k]||Date.now()-taskT[k]<15000)return;const r=Number(t.reward)||0;
+  try{await upd(d=>{if((d.taskHistory||{})[k])throw Error('আগেই নেওয়া হয়েছে');return{balance:FV.increment(r),totalEarned:FV.increment(r),['taskHistory.'+k]:true}});
+    logTx('task',r);delete taskT[k];toast('✅ টাস্ক রিওয়ার্ড +'+r+' '+sym())}catch(e){toast(errMsg(e))}
+}
+
+// ---------- Referral / Withdraw ----------
+function refLink(){return 'https://t.me/'+(C.botUsername||'bot')+'/app?startapp='+(auth.currentUser?auth.currentUser.uid:'')}
+function copyLink(){const l=refLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('লিংক কপি হয়েছে'),()=>{const a=document.createElement('textarea');a.value=l;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('লিংক কপি হয়েছে')}catch(e){toast('কপি করা যায়নি')}a.remove()})}
+function shareLink(){const u='https://t.me/share/url?url='+encodeURIComponent(refLink())+'&text='+encodeURIComponent('আমার লিংকে জয়েন করে ইনকাম শুরু করুন!');openLinkSafe(u)}
+async function withdraw(){
+  const m=$('wm').value,a=$('wa').value.trim(),n=Number($('wt').value),min=Number(C.minWithdraw)||10;
+  if(!m||!a||!n)return toast('সব ঘর পূরণ করুন');
+  if(n<min)return toast('সর্বনিম্ন উত্তোলন '+min+' '+sym());
+  const b=$('wb');b.disabled=true;
+  try{
+    await db.runTransaction(async t=>{const s=await t.get(uref),d=s.data();if((d.balance||0)<n)throw Error('ব্যালেন্স যথেষ্ট নয়');
+      t.update(uref,{balance:FV.increment(-n)});
+      t.set(db.collection('withdrawals').doc('WD'+Date.now()),{userId:auth.currentUser.uid,userName:d.name||'User',method:m,account:a,amount:n,status:'pending',timestamp:Date.now()})});
+    $('wa').value=$('wt').value='';toast('✅ উইথড্র রিকোয়েস্ট পাঠানো হয়েছে');loadWd()
+  }catch(e){toast(errMsg(e))}finally{b.disabled=false}
+}
+
+// ---------- Leaderboard ----------
+async function loadTop(){
+  try{
+    const s=await db.collection('users').orderBy('totalEarned','desc').limit(10).get(),L=[];
+    s.forEach(x=>{const d=x.data();if((d.totalEarned||0)>0)L.push(d)});
+    const card=(d,c,cl,crown)=>'<div class="pi '+c+'" style="--c:'+cl+'"><i class="fas fa-crown cr"></i><img src="'+esc(d.photo||NOIMG)+'" onerror="this.src=NOIMG" alt=""><b>'+esc((d.name||'User').slice(0,10))+'</b><em>'+Number(d.totalEarned||0).toFixed(2)+' '+esc(sym())+'</em><em><i class="fas fa-users"></i> '+(d.referrals||0)+'</em></div>';
+    const P=[L[1]&&card(L[1],'p2','#b0b6bd'),L[0]&&card(L[0],'p1','#f5c400'),L[2]&&card(L[2],'p3','#cd7f32')];
+    $('pod').innerHTML=P.filter(Boolean).join('');
+    $('lst').innerHTML=L.slice(3).map((d,i)=>'<div class="lr"><b>#'+(i+4)+'</b><img src="'+esc(d.photo||NOIMG)+'" onerror="this.src=NOIMG" alt=""><span>'+esc((d.name||'User').slice(0,14))+'</span><div>'+Number(d.totalEarned||0).toFixed(2)+' '+esc(sym())+'<small><i class="fas fa-users"></i> '+(d.referrals||0)+'</small></div></div>').join('');
+    if(!L.length)$('pod').innerHTML='<div class="emp"><i class="fas fa-trophy"></i>এখনো কেউ আর্ন করেনি</div>';
+  }catch(e){toast('লিডারবোর্ড লোড হয়নি')}
+}
+
+// ---------- Render ----------
+function render(){
+  const s=sym(),n=v=>Number(v||0);
+  $('bal').textContent=n(U.balance).toFixed(2);$('ear').textContent=n(U.totalEarned).toFixed(2);$('rfs').textContent=n(U.referrals);
+  document.querySelectorAll('.cu').forEach(e=>e.textContent=s);
+  $('rl').textContent=refLink();$('rb').textContent=(C.refBonus||5)+' '+s;$('ba').textContent=C.dailyBonusAmount||20;
+  $('bb').disabled=U.dailyBonusDate===day();$('bb').innerHTML=U.dailyBonusDate===day()?'<i class="fas fa-check"></i> আজকের বোনাস নেওয়া হয়েছে':'<i class="fas fa-box-open"></i> বোনাস নিন';
+  $('wn').textContent=C.withdrawNotice||('সর্বনিম্ন উত্তোলন: '+(C.minWithdraw||10)+' '+s);
+  const m=$('wm'),cv=m.value;m.innerHTML='<option value="">পেমেন্ট মেথড বাছাই করুন</option>'+(C.paymentMethods||[]).map(x=>'<option value="'+esc(x)+'"'+(x===cv?' selected':'')+'>'+esc(x)+'</option>').join('');
+  const nt=$('nt'),nx=(C.appNotice||'').trim();nt.style.display=nx?'block':'none';nt.innerHTML='<i class="fas fa-bullhorn"></i> '+esc(nx);
+  
+  // streak
+  const y=new Date();y.setDate(y.getDate()-1);const live=U.lastStreakDate===day()||U.lastStreakDate===day(y),st=live?(U.loginStreak||0):0;
+  [7,15,30].forEach(k=>{$('s'+k).textContent=C['streak'+k]||({7:10,15:25,30:50})[k];$('k'+k).classList.toggle('ok',st>=k)});
+  $('stk').textContent=st;$('sbar').style.width=Math.min(100,st/30*100)+'%';
+  
+  // wheel
+  const wl=Number(C.wheelAdLimit)||5,wa=Math.min(U.wheelAdsWatched||0,wl),sp=$('sp');
+  $('wq').textContent=wl;$('wbar').style.width=(wa/wl*100)+'%';
+  if(!spinning){
+    if(U.wheelSpunToday){sp.disabled=true;sp.textContent='আজ ঘোরানো হয়ে গেছে'}
+    else if(wa>=wl){sp.disabled=false;sp.textContent='🎡 হুইল ঘোরান'}
+    else{sp.disabled=true;sp.textContent='আরও '+(wl-wa)+'টি অ্যাড দেখুন ('+wa+'/'+wl+')'}}
+    
+  // ticket
+  const req=Number(C.ticketPerAds)||5,tw=Math.min(U.ticketAdsWatched||0,req);
+  $('tkn').textContent=U.lotteryTickets||0;$('tpa').textContent=req;$('tbar').style.width=(tw/req*100)+'%';
+  $('tb').disabled=!C.ticketAdLink;$('tb').innerHTML=C.ticketAdLink?'<i class="fas fa-play"></i> টিকিট পেতে অ্যাড দেখুন':'<i class="fas fa-ban"></i> অ্যাডমিন লিংক দেয়নি';
+  
+  // ads
+  const lim=Number(C.dailyAdLimit)||10,rw=Number(C.adReward)||0.5,ic=['fa-play','fa-circle-play','fa-bolt','fa-gem'];let h='';
+  for(let i=0;i<4;i++){const sl=(C.adSlots||[])[i],ok=sl&&sl.network&&sl.network!=='none',dn=(U.dailyAds||{})[i]||0,off=!ok||dn>=lim;
+    h+='<div class="ad s'+(i+1)+(off?' off':'')+'"'+(off?'':' onclick="watchAd('+i+')"')+'><i class="fas '+ic[i]+' m"></i><h4>অ্যাড '+(i+1)+'</h4><span>+'+rw+' '+esc(s)+'</span><span>'+(ok?dn+'/'+lim+' দেখা':'বন্ধ')+'</span></div>'}
+  $('ads').innerHTML=h;renderTasks();extra(st);
+}
+
+// ---------- Tabs ----------
+$('nv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));document.querySelectorAll('#nv button').forEach(x=>x.classList.remove('on'));
+  $('pg-'+b.dataset.t).classList.add('on');b.classList.add('on');
+  window.scrollTo(0,0);if(b.dataset.t==='top')loadTop();if(b.dataset.t==='wd')loadWd();if(b.dataset.t==='ref')loadTeam();
+  try{if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light')}catch(e){}});
+
+// ---------- v3: history, notifications, profile, help, team ----------
+let PT='home';
+const fm=t=>esc(new Date(t||0).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}));
+const stB=v=>/^(approved|paid|success|complete)/i.test(v)?['অনুমোদিত','ap']:/^(reject|cancel|fail|decline)/i.test(v)?['বাতিল','rj']:['অপেক্ষমান','pe'];
+const TL={ad:['অ্যাড রিওয়ার্ড','fa-play'],bonus:['ডেইলি বোনাস','fa-gift'],wheel:['লাকি হুইল','fa-dharmachakra'],task:['টাস্ক রিওয়ার্ড','fa-list-check'],streak:['স্ট্রিক বোনাস','fa-fire'],referral:['রেফারেল আর্নিং','fa-user-plus'],withdraw:['উইথড্র','fa-paper-plane']};
+const EMP=(i,t)=>'<div class="emp"><i class="fas '+i+'"></i>'+t+'</div>';
+function sub(t){const a=document.querySelector('#nv .on');if(a)PT=a.dataset.t;
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));document.querySelectorAll('#nv button').forEach(x=>x.classList.remove('on'));
+  $('pg-'+t).classList.add('on');window.scrollTo(0,0);({tx:loadTx,nf:loadNf,pf:renderPf,hp:renderHp})[t]()}
+function back(){go(PT)}
+function logTx(type,amount){try{db.collection('transactions').add({userId:auth.currentUser.uid,type:type,amount:Number(amount)||0,status:'approved',timestamp:Date.now()}).catch(()=>{})}catch(e){}}
+async function mine(col,f='userId'){const q=await db.collection(col).where(f,'==',auth.currentUser.uid).get(),L=[];q.forEach(x=>L.push(x.data()));return L}
+async function loadTx(){const el=$('txl');el.innerHTML=EMP('fa-spinner fa-spin','লোড হচ্ছে...');
+  try{const [a,w,r]=await Promise.all([mine('transactions'),mine('withdrawals'),mine('referrals','referrer')]);
+    const L=[...a,...w.map(x=>({...x,type:'withdraw',amount:-Number(x.amount||0)})),...r.map(x=>({type:'referral',amount:x.bonus,timestamp:x.ts}))].sort((x,y)=>(y.timestamp||0)-(x.timestamp||0)).slice(0,60);
+    el.innerHTML=L.map(x=>{const t=TL[x.type]||[x.type,'fa-circle'],z=x.type==='withdraw'?stB(x.status):null,n=Number(x.amount||0);
+      return '<div class="hi"><div><b><i class="fas '+t[1]+'" style="color:var(--cy)"></i> '+esc(t[0])+'</b><small>'+fm(x.timestamp)+'</small></div><div><b style="color:'+(n<0?'#fda4af':'#6ee7b7')+'">'+(n<0?'':'+')+n.toFixed(2)+' '+esc(sym())+'</b>'+(z?'<br><em class="'+z[1]+'">'+z[0]+'</em>':'')+'</div></div>'}).join('')||EMP('fa-receipt','এখনো কোনো লেনদেন নেই');
+  }catch(e){console.warn(e);el.innerHTML=EMP('fa-triangle-exclamation','হিস্ট্রি লোড হয়নি')}}
+async function nfList(){const q=await db.collection('notifications').where('userId','in',[auth.currentUser.uid,'all']).get(),L=[];q.forEach(x=>L.push(x.data()));return L}
+async function loadNf(){const el=$('nfl');el.innerHTML=EMP('fa-spinner fa-spin','লোড হচ্ছে...');
+  try{const L=await nfList(),n=(C.appNotice||'').trim();if(n)L.push({title:'অ্যাডমিন নোটিশ',body:n,type:'notice',timestamp:Number(C.noticeAt)||0});
+    L.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+    const IC={withdraw:'fa-paper-plane',bonus:'fa-gift',task:'fa-list-check',notice:'fa-bullhorn'};
+    el.innerHTML=L.slice(0,50).map(x=>'<div class="hi"><div><b><i class="fas '+(IC[x.type]||'fa-bell')+'" style="color:var(--cy)"></i> '+esc(x.title)+'</b><small style="white-space:pre-wrap">'+esc(x.body)+'</small><small>'+(x.timestamp?fm(x.timestamp):'')+'</small></div></div>').join('')||EMP('fa-bell-slash','কোনো নোটিফিকেশন নেই');
+    try{localStorage.setItem('nfSeen',String(Date.now()))}catch(e){}$('nb').style.display='none'
+  }catch(e){console.warn(e);el.innerHTML=EMP('fa-triangle-exclamation','নোটিফিকেশন লোড হয়নি')}}
+async function nfBadge(){try{let seen=0;try{seen=Number(localStorage.getItem('nfSeen')||0)}catch(e){}
+  const c=(await nfList()).filter(x=>(x.timestamp||0)>seen).length;$('nb').textContent=c>9?'9+':c;$('nb').style.display=c?'block':'none'}catch(e){}}
+function renderPf(){$('pfi').src=tu.photo_url||NOIMG;$('pfn').textContent=U.name||tu.first_name||'User';
+  $('pfd').innerHTML=[['টেলিগ্রাম আইডি',tu.id],['অ্যাকাউন্ট আইডি',(auth.currentUser?auth.currentUser.uid:'').slice(0,10)+'…'],['মোট আর্নিং',Number(U.totalEarned||0).toFixed(2)+' '+sym()],['রেফারেল',U.referrals||0],['বর্তমান স্ট্রিক',(U.loginStreak||0)+' দিন']].map(r=>'<div class="av"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join('')}
+function renderHp(){const F=Array.isArray(C.faq)&&C.faq.length?C.faq:[{q:'কীভাবে ইনকাম করব?',a:'অ্যাড দেখে, ডেইলি বোনাস, টাস্ক, লাকি হুইল ও রেফারেলের মাধ্যমে।'},{q:'উইথড্র কতদিনে পাব?',a:'রিকোয়েস্টের পর অ্যাডমিন যাচাই করে পেমেন্ট দেন। স্ট্যাটাস উইথড্র হিস্ট্রিতে দেখুন।'}];
+  $('faq').innerHTML=F.map(x=>'<details class="fq"><summary>'+esc(x.q)+'</summary><p>'+esc(x.a)+'</p></details>').join('');
+  $('terms').textContent=C.termsText||'অ্যাডমিন এখনো সেট করেননি';$('priv').textContent=C.privacyText||'অ্যাডমিন এখনো সেট করেননি'}
+async function loadTeam(){try{const L=(await mine('referrals','referrer')).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  $('tr').textContent=Number(U.referrals||0);$('te').textContent=L.reduce((t,x)=>t+Number(x.bonus||0),0).toFixed(2)+' '+sym();
+  $('rlst').innerHTML=L.slice(0,30).map(x=>'<div class="hi" style="margin:0 0 8px"><div><b>'+esc(x.name)+'</b><small>'+fm(x.ts)+'</small></div><b style="color:#6ee7b7">+'+Number(x.bonus||0).toFixed(2)+' '+esc(sym())+'</b></div>').join('')||EMP('fa-user-group','এখনো কোনো রেফারেল নেই')}catch(e){console.warn(e)}}
+
+// ---------- v2 additions: display helpers (no balance writes) ----------
+function go(t){const b=document.querySelector('#nv [data-t="'+t+'"]');if(b)b.click()}
+function extra(st){
+  const n=v=>Number(v||0),s=sym(),cal=[];
+  for(let i=1;i<=30;i++)cal.push('<span class="'+(i<=st?'dn ':'')+([7,15,30].includes(i)?'ms':'')+'">'+(i<=st?'✓':i)+'</span>');
+  $('cal').innerHTML=cal.join('');
+  const nx=[7,15,30].find(k=>k>st);
+  $('nxt').innerHTML='সম্পন্ন <b>'+st+'</b>/৩০ দিন · '+(nx?'পরের পুরস্কার '+(nx-st)+' দিন পর: <b>'+esc(C['streak'+nx]||({7:10,15:25,30:50})[nx])+' '+esc(s)+'</b>':'সব স্ট্রিক পুরস্কার সম্পন্ন 🎉');
+  const A=[['fa-user-plus','প্রথম রেফারেল',n(U.referrals)>=1],['fa-coins','১০০ '+s+' আর্নিং',n(U.totalEarned)>=100],['fa-fire','৭ দিন স্ট্রিক',st>=7],['fa-bolt','১৫ দিন স্ট্রিক',st>=15]];
+  $('bdg').innerHTML=A.map(a=>'<div class="'+(a[2]?'ok':'')+'"><i class="fas '+a[0]+'"></i>'+esc(a[1])+'</div>').join('');
+  const h=U.taskHistory||{};$('tc').textContent='('+Object.entries(C.webTasks||{}).filter(([k,t])=>t&&!h[k]).length+')';
+  $('wv').textContent=n(U.balance).toFixed(2);
+}
+async function loadWd(){
+  const el=$('whl');
+  try{
+    const q=await db.collection('withdrawals').where('userId','==',auth.currentUser.uid).get(),L=[];
+    q.forEach(x=>L.push(x.data()));L.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+    const stt=v=>/^(approved|paid|success|complete)/i.test(v)?['অনুমোদিত','ap']:/^(reject|cancel|fail|decline)/i.test(v)?['বাতিল','rj']:/^pending/i.test(v||'pending')?['অপেক্ষমান','pe']:[v,'pe'];
+    el.innerHTML=L.slice(0,30).map(d=>{const z=stt(d.status);
+      return '<div class="hi"><div><b>'+esc(d.method)+' · '+esc(d.account)+'</b><small>'+esc(new Date(d.timestamp||0).toLocaleString('bn-BD'))+'</small></div><div><b>-'+Number(d.amount||0).toFixed(2)+' '+esc(sym())+'</b><br><em class="'+z[1]+'">'+esc(z[0])+'</em></div></div>'}).join('')||'<div class="emp"><i class="fas fa-inbox"></i>এখনো কোনো উইথড্র রিকোয়েস্ট নেই</div>';
+  }catch(e){console.warn('withdrawals',e);el.innerHTML='<div class="emp"><i class="fas fa-triangle-exclamation"></i>হিস্ট্রি লোড হয়নি</div>'}
+}
+
+// ---------- Boot ----------
+window.addEventListener('load',async()=>{
+  $('un').textContent=tu.first_name||'User';$('ud').textContent='ID: '+tu.id;$('ui').src=tu.photo_url||NOIMG;$('ui').onerror=function(){this.src=NOIMG};buildWheel();
+  try{
+    await auth.signInAnonymously();
+    const uid=auth.currentUser.uid;uref=db.collection('users').doc(uid);
+    const tgUid = String(tu.id || '');
+    if(tgUid && tgUid !== '0'){
+      uref.set({ tgId: tgUid, telegramId: tgUid, telegram_id: tgUid, tgVerified: true }, { merge: true }).catch(()=>{});
+    }
+    
+    try{if(tg&&tg.initData)firebase.functions().httpsCallable('verifyTelegram')({initData:tg.initData}).catch(e=>console.warn('verify',e))}catch(e){}
+    
+    db.collection('config').doc('main').onSnapshot(s=>{if(s.exists){C=s.data();C.adSlots=C.adSlots||[];C.webTasks=C.webTasks||{};preload();if(booted)render()}},e=>console.error(e));
+    const snap=await uref.get();
+    if(!snap.exists){
+      await uref.set({uid:uid,tgId:tgUid,telegramId:tgUid,telegram_id:tgUid,name:tu.first_name||'User',photo:tu.photo_url||'',balance:0,totalEarned:0,referrals:0,dailyAds:{},taskHistory:{},lastActive:day(),dailyBonusDate:'',lotteryTickets:0,wheelAdsWatched:0,wheelSpunToday:false,loginStreak:0,lastStreakDate:'',totalAdsForTicket:0,ticketAdsWatched:0});
+      const ref=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param;
+      if(ref&&ref!==uid){try{
+        const cs=await db.collection('config').doc('main').get(),rb=(cs.exists&&Number(cs.data().refBonus))||5;
+        await db.collection('users').doc(ref).update({referrals:FV.increment(1),balance:FV.increment(rb),totalEarned:FV.increment(rb)});db.collection('referrals').doc(uid).set({referrer:ref,name:tu.first_name||'User',bonus:rb,ts:Date.now()}).catch(()=>{})}catch(e){console.warn('referral',e)}}
+    }
+    
+    // দৈনিক রিসেট + স্ট্রিক
+    let sb=0;
+    await upd(d=>{const t=day(),u={};
+      if(d.lastActive!==t)Object.assign(u,{dailyAds:{},lastActive:t,wheelAdsWatched:0,wheelSpunToday:false});
+      const h=new Date().getHours();
+      if(h>=6&&h<10&&d.lastStreakDate!==t){const y=new Date();y.setDate(y.getDate()-1);
+        const s=d.lastStreakDate===day(y)?(d.loginStreak||0)+1:1;u.lastStreakDate=t;u.loginStreak=s;
+        const cs=C||{},b={7:Number(cs.streak7)||10,15:Number(cs.streak15)||25,30:Number(cs.streak30)||50}[s];
+        if(b){sb=b;u.balance=FV.increment(b);u.totalEarned=FV.increment(b)}
+        if(s>=30)u.loginStreak=0}
+      return Object.keys(u).length?u:null});
+      
+    uref.onSnapshot(s=>{if(!s.exists)return;U=s.data();U.dailyAds=U.dailyAds||{};U.taskHistory=U.taskHistory||{};render();
+      if(!booted){booted=true;nfBadge();$('ld').style.display='none';$('app').style.display='block';
+        if(sb)logTx('streak',sb);if(sb)toast('🔥 স্ট্রিক বোনাস +'+sb+' '+sym());else if(U.dailyBonusDate!==day())bonusShow(1)}},
+      e=>{console.error(e);toast('ডাটা লোডে সমস্যা')});
+  }catch(e){console.error(e);$('ld').style.display='none';$('app').style.display='block';toast('লগইন সমস্যা: '+(e.code||e.message))}
+});
+</script>
+</body>
+</html>
