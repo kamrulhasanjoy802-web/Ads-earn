@@ -77,6 +77,9 @@ body{background:radial-gradient(800px 480px at 12% -4%,rgba(139,92,246,.24),tran
 .nv button{border:0;background:none;color:var(--m);font-size:.66rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 9px;border-radius:16px;transition:.25s}.nv i{font-size:1.2rem;transition:.25s}.nv .on{color:#fff;background:rgba(139,92,246,.2)}.nv .on i{color:var(--cy);transform:translateY(-2px);text-shadow:0 0 14px var(--cy)}
 #ts{position:fixed;top:-80px;left:50%;transform:translateX(-50%);max-width:90%;background:rgba(18,20,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(139,92,246,.45);color:#fff;padding:11px 20px;border-radius:30px;font-weight:600;font-size:.9rem;z-index:2000;transition:.35s;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}#ts.on{top:calc(env(safe-area-inset-top,0px) + 16px)}
 #bm{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,6,16,.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#bm.on{display:flex}
+#adGate{position:fixed;inset:0;z-index:950;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,6,16,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}#adGate.on{display:flex}
+.agb{width:100%;max-width:360px;padding:24px 20px;border-radius:24px;text-align:center;background:linear-gradient(145deg,#22164f,#0d1022);border:1px solid rgba(34,211,238,.35);box-shadow:0 25px 60px rgba(0,0,0,.6)}
+.agb h3{font-size:1.15rem;margin-bottom:8px}.agb p{font-size:.86rem;color:var(--m);margin-bottom:14px}.ad-count{font-size:2rem;font-weight:700;color:var(--cy);margin:8px 0 14px}.ad-close{width:52px;height:52px;border:0;border-radius:50%;background:linear-gradient(135deg,#10b981,#047857);color:#fff;font-size:1.55rem;display:inline-grid;place-items:center}.ad-close:disabled{opacity:.35;filter:grayscale(1)}
 .bx{width:100%;max-width:400px;padding:24px 20px;border-radius:28px;text-align:center;color:#fff;background:linear-gradient(145deg,#22164f,#0d1022);border:1px solid rgba(139,92,246,.4);box-shadow:0 30px 60px rgba(0,0,0,.6);animation:pp .25s}
 @keyframes pp{from{transform:scale(.92);opacity:0}}
 .bx h2{font-size:1.3rem}.bx p{font-size:.88rem;opacity:.8;margin:6px 0 12px}.bx .am{font-size:2.5rem;font-weight:700;color:#facc15;margin-bottom:14px}.bx .b3{margin-bottom:12px}
@@ -105,6 +108,8 @@ body{background:radial-gradient(800px 480px at 12% -4%,rgba(139,92,246,.24),tran
   <button class="b3 gr" id="bg" onclick="claimBonus()"><i class="fas fa-play-circle"></i> অ্যাড দেখে বোনাস নিন</button>
   <button class="b3 dk" id="bc" onclick="bonusShow(0)"><i class="fas fa-times"></i> পরে নিব</button>
 </div></div>
+
+<div id="adGate" aria-live="polite"><div class="agb"><div style="font-size:2.2rem">📢</div><h3>অ্যাড ভিজিট চলছে</h3><p id="adGateText">অ্যাডটি খুলে দেখুন। অ্যাপে ফিরে এলে ৭ সেকেন্ড পূর্ণ হলে × বাটন চাপুন।</p><div class="ad-count" id="adGateCount">৭</div><button class="ad-close" id="adGateClose" onclick="finishDirectAd()" disabled aria-label="অ্যাড সম্পন্ন করে বন্ধ করুন">×</button><p style="margin:12px 0 0;font-size:.75rem">× চাপার আগে কোনো কাউন্ট বা রিওয়ার্ড যোগ হবে না</p></div></div>
 
 <div id="app">
   <div class="hd"><div class="tb">
@@ -249,22 +254,53 @@ function openSupport(){openLinkSafe(C.supportLink)}
 function upd(fn){return db.runTransaction(async t=>{const s=await t.get(uref);const u=fn(s.data()||{});if(u)t.update(uref,u);return u})}
 
 // ---------- Ads ----------
-// এখন ক্লিক করলেই সরাসরি ট্রু রিটার্ন করবে, কোনো ৮ সেকেন্ডের অপেক্ষা নেই
+// Direct-link ads: open using Telegram WebApp, wait at least 7 seconds,
+// then require the user to return and press the close button before counting.
+let directAdState=null;
+function updateDirectAdGate(){
+  if(!directAdState)return;
+  const left=Math.max(0,Math.ceil((directAdState.readyAt-Date.now())/1000));
+  $('adGateCount').textContent=left?String(left):'✓';
+  $('adGateClose').disabled=left>0;
+  $('adGateText').textContent=left?'অ্যাডটি খুলে দেখুন। ৭ সেকেন্ড পূর্ণ হলে × বাটন সক্রিয় হবে।':'অ্যাপে ফিরে এসেছেন? × চাপলে এই ভিজিটটি গণনা হবে।';
+}
+function finishDirectAd(){
+  if(!directAdState||Date.now()<directAdState.readyAt)return;
+  const done=directAdState.resolve;
+  directAdState=null;
+  $('adGate').classList.remove('on');
+  done(true);
+}
+function cancelDirectAd(){
+  if(!directAdState)return;
+  const fail=directAdState.reject;
+  directAdState=null;
+  $('adGate').classList.remove('on');
+  fail(new Error('অ্যাড ভিজিট বাতিল করা হয়েছে; কাউন্ট যোগ হয়নি'));
+}
 function directAd(url){
-  return new Promise(res => {
-    if(!url) return res(false);
-    try {
-      if(tg && typeof tg.openLink === 'function') {
-        tg.openLink(url);
-      } else {
-        window.open(url, '_blank');
-      }
-      res(true);
-    } catch(e) {
-      res(false);
-    }
+  return new Promise((resolve,reject)=>{
+    if(!url)return reject(new Error('অ্যাড লিংক সেট করা নেই'));
+    let parsed;try{parsed=new URL(url)}catch(e){return reject(new Error('অ্যাড লিংক সঠিক নয়'))}
+    if(!/^https?:$/.test(parsed.protocol))return reject(new Error('শুধু HTTP/HTTPS অ্যাড লিংক ব্যবহার করুন'));
+    if(directAdState)return reject(new Error('আগের অ্যাড ভিজিটটি আগে সম্পন্ন করুন'));
+    const readyAt=Date.now()+7000;
+    directAdState={resolve,reject,readyAt};
+    $('adGate').classList.add('on');
+    $('adGateClose').disabled=true;
+    updateDirectAdGate();
+    const tick=setInterval(()=>{
+      if(!directAdState){clearInterval(tick);return}
+      updateDirectAdGate();
+      if(Date.now()>=readyAt){clearInterval(tick);}
+    },250);
+    try{
+      if(tg&&typeof tg.openLink==='function')tg.openLink(parsed.href);
+      else {const w=window.open(parsed.href,'_blank','noopener');if(!w)throw new Error('ব্রাউজার অ্যাড লিংক খুলতে পারেনি');}
+    }catch(e){clearInterval(tick);directAdState=null;$('adGate').classList.remove('on');reject(new Error('অ্যাড লিংক খোলা যায়নি: '+(e.message||'অনুমতি দিন')))}
   });
 }
+document.addEventListener('visibilitychange',()=>{if(directAdState)updateDirectAdGate()});
 
 function preload(){(C.adSlots||[]).forEach(s=>{if(!s||!s.network)return;let src,key;
   if(s.network==='monetag'&&s.id){key='mz'+s.id;src='https://libtl.com/sdk.js'}
@@ -277,7 +313,7 @@ function preload(){(C.adSlots||[]).forEach(s=>{if(!s||!s.network)return;let src,
 
 async function showAd(s){
   if(!s||!s.network||s.network==='none')throw Error('অ্যাড সেট করা নেই');
-  if(s.network==='direct'){if(!s.id)throw Error('লিংক সেট করা নেই');if(!await directAd(s.id))throw Error('অ্যাড সম্পূর্ণ দেখা হয়নি');return}
+  if(s.network==='direct'){if(!s.id)throw Error('লিংক সেট করা নেই');await directAd(s.id);return}
   if(s.network==='monetag'){const f=window['show_'+s.id];if(typeof f!=='function')throw Error('অ্যাড লোড হচ্ছে, আবার চেষ্টা করুন');await f();return}
   if(s.network==='gigapub'){if(typeof window.showGiga!=='function')throw Error('অ্যাড লোড হচ্ছে, আবার চেষ্টা করুন');await window.showGiga();return}
   if(s.network==='adsgram'){if(!window.Adsgram)throw Error('অ্যাড লোড হচ্ছে, আবার চেষ্টা করুন');const r=await window.Adsgram.init({blockId:String(s.id)}).show();if(!r||r.done!==true)throw Error('অ্যাড সম্পূর্ণ দেখা হয়নি');return}
@@ -346,7 +382,7 @@ async function watchTicketAd(){
     toast('অ্যাড লোড হচ্ছে...');
     const url=C.ticketAdLink;
     if(!url)throw Error('টিকিট অ্যাড লিংক সেট করা নেই');
-    if(!await directAd(url))throw Error('অ্যাড সম্পূর্ণ দেখা হয়নি');
+    await directAd(url);
     
     const req=Number(C.ticketPerAds)||1;
     let gotTicket=false;
@@ -416,7 +452,7 @@ async function doSpin(){
   const wl=Number(C.wheelAdLimit)||5;
   try{
     if(!C.wheelAdLink)throw Error('হুইল অ্যাড লিংক সেট করা নেই');
-    if(!await directAd(C.wheelAdLink))throw Error('অ্যাড আসেনি বা বন্ধ করেছেন, হুইল গণনা হয়নি');
+    await directAd(C.wheelAdLink);
     const w=pick();
     await upd(d=>{if(d.wheelSpunToday)throw Error('আজ আগেই ঘুরিয়েছেন');if((d.wheelAdsWatched||0)<wl)throw Error('আগে অ্যাড দেখুন');
       return{balance:FV.increment(w),totalEarned:FV.increment(w),wheelSpunToday:true,wheelAdsWatched:0}});
